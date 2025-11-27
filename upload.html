@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Uploading Images... Check Console (Ctrl+Shift+I)</h2>
+
+<script>
+const ACCESS_KEY = "12324324hjklsdfghg";
+const UPLOAD_URL = `https://api.accountpluserp.com/addMedia.php?accesskey=${ACCESS_KEY}`;
+
+// Your 8 images
+const images = [
+  "https://i.ibb.co/spp4KByp/image1.jpg",
+  "https://i.ibb.co/272NzcPx/image2.jpg",
+  "https://i.ibb.co/rfzLLrVb/image3.jpg",
+  "https://i.ibb.co/qYGxK434/image4.jpg",
+  "https://i.ibb.co/cS9Mf88Y/image5.jpg",
+  "https://i.ibb.co/Hf72DpSk/image6.jpg",
+  "https://i.ibb.co/GDMMpJG/image8.jpg"
+];
+
+// Convert URL → FILE
+async function urlToFile(url, filename) {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    return new File([blob], filename, { type: blob.type });
+}
+
+// Upload Images to API
+async function uploadImages() {
+    for (let i = 0; i < images.length; i++) {
+
+        const file = await urlToFile(images[i], `image_${i + 1}.jpg`);
+
+        const formData = new FormData();
+        formData.append("title", "Gallery Image " + (i + 1));
+        formData.append("category", "Image");
+        formData.append("media", file); // REAL FILE
+
+        try {
+            const res = await fetch(UPLOAD_URL, {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await res.text();
+            console.log("Uploaded:", images[i], result);
+
+        } catch (err) {
+            console.error("Upload Error:", err);
+        }
+    }
+}
+
+uploadImages();
+</script>
+
+</body>
+</html>
